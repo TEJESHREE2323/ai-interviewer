@@ -19,13 +19,22 @@ def resolve_database_url(url: str) -> str:
     if url.startswith("sqlite:///./"):
         relative = url.removeprefix("sqlite:///./")
         return f"sqlite:///{(BASE_DIR / relative).as_posix()}"
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql://")
     return url
 
 
 def _make_engine(url: str):
     database_url = resolve_database_url(url)
     connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
-    return create_engine(database_url, connect_args=connect_args, future=True)
+    return create_engine(
+        database_url,
+        connect_args=connect_args,
+        pool_pre_ping=not database_url.startswith("sqlite"),
+        future=True,
+    )
 
 
 settings = get_settings()

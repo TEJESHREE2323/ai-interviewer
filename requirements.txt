@@ -7,6 +7,7 @@ pydantic
 python-dotenv
 python-multipart
 sqlalchemy
+psycopg[binary]
 pytest
 httpx
 streamlit>=1.40.0
