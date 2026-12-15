@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field, replace
-from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -102,8 +101,8 @@ class Settings:
         )
 
 
-@lru_cache(maxsize=1)
 def get_settings() -> Settings:
+    """Read the current environment on every call so updated secrets apply."""
     return Settings(
         groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
         groq_model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip(),

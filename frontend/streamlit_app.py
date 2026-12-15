@@ -19,18 +19,34 @@ st.set_page_config(page_title="AI Interviewer", page_icon="🎤", layout="wide")
 
 # Streamlit Cloud keeps secrets in st.secrets. Copy them to environment
 # variables so the backend can read them too.
-try:
-    for _key, _value in st.secrets.items():
-        if isinstance(_value, bool):
-            _text = "true" if _value else "false"
-        elif isinstance(_value, (str, int, float)):
-            _text = str(_value)
-        else:
-            continue
-        if not os.getenv(_key):
-            os.environ[_key] = _text
-except Exception:
-    pass
+def _load_secrets() -> None:
+    from collections.abc import Mapping
+
+    flat: dict[str, str] = {}
+
+    def walk(mapping: Mapping) -> None:
+        for key, value in mapping.items():
+            name = str(key).strip()
+            if isinstance(value, Mapping):
+                walk(value)
+            elif isinstance(value, bool):
+                flat[name] = "true" if value else "false"
+            elif isinstance(value, (str, int, float)):
+                flat[name] = str(value).strip()
+
+    try:
+        walk(st.secrets)
+    except Exception:
+        return
+    # Accept lowercase or mixed-case secret names.
+    for key, value in list(flat.items()):
+        flat.setdefault(key.upper(), value)
+    for key, value in flat.items():
+        if value:
+            os.environ[key] = value
+
+
+_load_secrets()
 
 
 def _port_open(host: str, port: int) -> bool:
