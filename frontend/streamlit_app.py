@@ -15,12 +15,64 @@ import streamlit as st
 
 from landing import render_landing
 
+st.set_page_config(page_title="AI Interviewer", page_icon="🎤", layout="wide")
+
+# Streamlit Cloud keeps secrets in st.secrets. Copy them to environment
+# variables so the backend can read them too.
+try:
+    for _key, _value in st.secrets.items():
+        if isinstance(_value, str) and not os.getenv(_key):
+            os.environ[_key] = _value
+except Exception:
+    pass
+
+
+def _port_open(host: str, port: int) -> bool:
+    import socket
+
+    with socket.socket() as sock:
+        sock.settimeout(0.5)
+        return sock.connect_ex((host, port)) == 0
+
+
+@st.cache_resource(show_spinner=False)
+def _start_local_backend() -> str:
+    """Start the FastAPI backend inside this process when no backend is running."""
+    if _port_open("127.0.0.1", 8000):
+        return "already-running"
+    import sys
+    import threading
+
+    root = str(Path(__file__).resolve().parent.parent)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    try:
+        import uvicorn
+        from app.main import app as backend_app
+
+        config = uvicorn.Config(
+            backend_app, host="127.0.0.1", port=8000, log_level="warning"
+        )
+        server = uvicorn.Server(config)
+        threading.Thread(target=server.run, daemon=True).start()
+        for _ in range(50):
+            if _port_open("127.0.0.1", 8000):
+                return "started"
+            time.sleep(0.1)
+        return "failed"
+    except Exception as exc:
+        return f"failed: {exc}"
+
+
+_configured_api = (os.getenv("API_BASE_URL") or os.getenv("API_ROOT") or "").strip()
+_is_external = bool(_configured_api) and "127.0.0.1" not in _configured_api and "localhost" not in _configured_api
+if not _is_external:
+    _start_local_backend()
+
 API_ROOT = os.getenv("API_ROOT", "http://127.0.0.1:8000")
 API_BASE = os.getenv("API_BASE_URL", f"{API_ROOT}/api/v1")
 REQUEST_TIMEOUT = 120.0
 MAX_FILE_MB = int(os.getenv("MAX_RESUME_SIZE_MB", "3"))
-
-st.set_page_config(page_title="AI Interviewer", page_icon="🎤", layout="wide")
 
 SAMPLE_ROLES = [
     "Python Developer",
