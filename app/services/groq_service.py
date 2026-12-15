@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from collections.abc import Callable
@@ -14,6 +15,7 @@ from app.services.errors import LLMNotConfiguredError, LLMUnavailableError
 
 PROMPTS_DIR = BASE_DIR / "app" / "prompts"
 _PROMPT_CACHE: dict[str, Template] = {}
+logger = logging.getLogger("ai_interviewer.groq")
 
 _JSON_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
@@ -85,12 +87,27 @@ class GroqService:
             )
         except Exception as exc:  # provider errors are converted to safe messages
             status = getattr(exc, "status_code", None)
+            logger.warning(
+                "Groq call failed: %s status=%s", exc.__class__.__name__, status
+            )
             if status == 429:
                 raise LLMUnavailableError(
                     "The AI service is busy (rate limit). Please retry in a moment."
                 ) from exc
+            if status in (401, 403):
+                raise LLMUnavailableError(
+                    "The AI service rejected the server key. Check GROQ_API_KEY on the server."
+                ) from exc
+            if status == 404:
+                raise LLMUnavailableError(
+                    "The AI model is not available. Check GROQ_MODEL on the server."
+                ) from exc
             if status is not None and status >= 500:
                 raise LLMUnavailableError("The AI service had a temporary failure. Please retry.") from exc
+            if status is not None and status >= 400:
+                raise LLMUnavailableError(
+                    "The AI service refused the request. Check GROQ_API_KEY and GROQ_MODEL on the server."
+                ) from exc
             if exc.__class__.__name__ in {"APITimeoutError", "APIConnectionError", "TimeoutException"}:
                 raise LLMUnavailableError("The AI service did not respond in time. Please retry.") from exc
             raise LLMUnavailableError() from exc
