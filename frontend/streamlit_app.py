@@ -21,8 +21,14 @@ st.set_page_config(page_title="AI Interviewer", page_icon="🎤", layout="wide")
 # variables so the backend can read them too.
 try:
     for _key, _value in st.secrets.items():
-        if isinstance(_value, str) and not os.getenv(_key):
-            os.environ[_key] = _value
+        if isinstance(_value, bool):
+            _text = "true" if _value else "false"
+        elif isinstance(_value, (str, int, float)):
+            _text = str(_value)
+        else:
+            continue
+        if not os.getenv(_key):
+            os.environ[_key] = _text
 except Exception:
     pass
 
