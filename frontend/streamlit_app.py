@@ -252,7 +252,7 @@ def render_header() -> None:
     st.markdown(
         """
         <style>
-        .block-container {padding-top: 2.2rem; max-width: 1080px;}
+        .block-container {padding-top: 4.5rem; max-width: 1080px;}
         .hero-title {font-size: 2.6rem; font-weight: 700; margin-bottom: 0.2rem;}
         .hero-sub {color: #6b7280; font-size: 1.05rem; margin-bottom: 1.4rem;}
         .chip {display:inline-block; padding: 0.15rem 0.6rem; margin: 0.1rem 0.25rem 0.1rem 0;
@@ -328,7 +328,7 @@ def render_step_indicator(step: str) -> None:
     percent = ((index + 1) / len(steps)) * 100
     st.markdown(
         f'<div style="margin:0 0 1rem 0;">'
-        f'<div style="font-size:0.9rem;font-weight:600;color:#0B1F3A;line-height:1.6;'
+        f'<div style="font-size:1rem;font-weight:600;color:#0B1F3A;line-height:1.6;'
         f'margin-bottom:0.35rem;overflow:visible;white-space:normal;">'
         f'Step {index + 1} of {len(steps)}</div>'
         f'<div style="height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;">'
