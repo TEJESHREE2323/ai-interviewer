@@ -955,7 +955,8 @@ def mode_screen() -> None:
     )
     st.caption(
         "Add an HR email to get the report, score, feedback, date and time by email "
-        "after the interview."
+        "after the interview. Anyone can also send the report to any email from the "
+        "report page."
     )
     session = fetch_session()
     video_available = bool(session.get("video_available")) if session else False
@@ -1384,22 +1385,42 @@ def results_screen() -> None:
     st.divider()
     st.caption(report.get("disclaimer", ""))
     hr_email = (st.session_state.get("hr_email") or "").strip()
-    if hr_email:
-        if st.session_state.get("hr_email_status") is None:
-            send_report_to_hr(hr_email, report)
-        status = st.session_state.get("hr_email_status") or {}
+    if hr_email and st.session_state.get("hr_email_status") is None:
+        send_report_to_hr(hr_email, report)
+
+    st.subheader("Send this report by email")
+    st.caption(
+        "Enter any email address. The report, score, feedback, date and time are "
+        "sent to that address. You can do this as many times as you like."
+    )
+    with st.form("send_report_email_form", border=True):
+        to_email = st.text_input(
+            "Email address",
+            value=hr_email,
+            placeholder="name@company.com",
+        )
+        send_clicked = st.form_submit_button("Send report by email")
+    if send_clicked:
+        clean_email = to_email.strip()
+        if not _valid_email(clean_email):
+            st.error("Please enter a valid email address.")
+        else:
+            send_report_to_hr(clean_email, report)
+
+    status = st.session_state.get("hr_email_status") or {}
+    if status.get("to"):
         if status.get("sent"):
             st.success(
-                f"Report and feedback sent to {status.get('to', hr_email)} "
+                f"Report and feedback sent to {status['to']} "
                 "with the interview date and time."
             )
         else:
             st.warning(
-                f"Could not send the report to {status.get('to', hr_email)}: "
+                f"Could not send the report to {status['to']}: "
                 f"{status.get('message', '')}"
             )
             if st.button("Send the report email again"):
-                st.session_state.hr_email_status = None
+                send_report_to_hr(status["to"], report)
                 st.rerun()
     left, right = st.columns([1, 1])
     with left:
