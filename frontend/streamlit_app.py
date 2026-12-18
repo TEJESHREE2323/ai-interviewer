@@ -335,6 +335,22 @@ def render_header() -> None:
         .stButton > button:disabled p, .stFormSubmitButton > button:disabled p, .stDownloadButton > button:disabled p {
                color: #ffffff !important;}
         </style>
+        <script>
+        (function() {
+            function disableAutocomplete() {
+                var inputs = document.querySelectorAll('input, textarea');
+                for (var i = 0; i < inputs.length; i++) {
+                    inputs[i].setAttribute('autocomplete', 'off');
+                    inputs[i].setAttribute('autocorrect', 'off');
+                    inputs[i].setAttribute('autocapitalize', 'off');
+                    inputs[i].setAttribute('spellcheck', 'false');
+                }
+            }
+            disableAutocomplete();
+            var observer = new MutationObserver(disableAutocomplete);
+            observer.observe(document.body, { childList: true, subtree: true });
+        })();
+        </script>
         """,
         unsafe_allow_html=True,
     )
@@ -343,7 +359,7 @@ def render_header() -> None:
 def render_sidebar() -> None:
     with st.sidebar:
         st.markdown("### Thought Frameworks Interviewer")
-        st.caption("Resume-aware mock interviews with a Groq-powered interviewer.")
+        st.caption("Resume-aware mock interviews with a live interviewer.")
         if st.session_state.session_id:
             st.divider()
             st.write(f"**Candidate:** {st.session_state.candidate_name}")
@@ -504,8 +520,8 @@ def welcome_screen() -> None:
     with right:
         st.info(
             "This tool gives AI-generated practice feedback. It is not a hiring decision, "
-            "and AI evaluation can be imperfect. Your resume text is sent to the Groq API "
-            "for processing."
+            "and AI evaluation can be imperfect. Your resume text is sent to the "
+            "interviewer service for processing."
         )
 
     healthy = False
@@ -576,7 +592,7 @@ def upload_screen() -> None:
     if uploaded is not None:
         size_mb = len(uploaded.getvalue()) / (1024 * 1024)
         st.write(f"**{uploaded.name}** — {size_mb:.2f} MB")
-        processing = st.checkbox("I agree to send my resume text to the Groq API for processing.", value=True)
+        processing = st.checkbox("I agree to send my resume text for processing.", value=True)
         if st.button("Process resume", type="primary", disabled=not processing):
             with st.spinner("Reading your resume and building your profile..."):
                 data, error = api_call(
@@ -656,7 +672,7 @@ def _screening_index(saved: dict, key: str, options: list[str]):
 def screening_screen() -> None:
     render_step_indicator("screening")
     st.header("Candidate Screening")
-    st.caption("Please answer all questions before you continue to the interview.")
+    st.caption("Questions marked with * are required. Other questions are optional.")
     saved = st.session_state.screening or {}
     women_options = ["Yes", "No", "Not applicable"]
 
@@ -664,30 +680,30 @@ def screening_screen() -> None:
         st.subheader("Experience and technical background")
         col1, col2 = st.columns(2)
         total_experience = col1.text_input(
-            "Total Years of Experience",
+            "Total Years of Experience *",
             value=_screening_text(saved, "total_experience"),
             placeholder="For example: 5 years",
         )
         relevant_experience = col2.text_input(
-            "Relevant Experience",
+            "Relevant Experience *",
             value=_screening_text(saved, "relevant_experience"),
             placeholder="For example: 3 years",
         )
         col1, col2 = st.columns(2)
         technical_stacks = col1.text_area(
-            "Technical Stacks",
+            "Technical Stacks *",
             value=_screening_text(saved, "technical_stacks"),
             placeholder="List the tools and technologies you have used",
             height=90,
         )
         domain_experience = col2.text_area(
-            "Domain Experience",
+            "Domain Experience *",
             value=_screening_text(saved, "domain_experience"),
             placeholder="List the industries or domains you have worked in",
             height=90,
         )
         hands_on_experience = st.text_area(
-            "Hands-on Experience",
+            "Hands-on Experience *",
             value=_screening_text(saved, "hands_on_experience"),
             placeholder="Describe the work you have done yourself",
             height=90,
@@ -696,7 +712,7 @@ def screening_screen() -> None:
         st.subheader("Leadership and stakeholder experience")
         col1, col2 = st.columns(2)
         team_management = col1.selectbox(
-            "Team Management Experience",
+            "Team Management Experience *",
             YES_NO_OPTIONS,
             index=_screening_index(saved, "team_management", YES_NO_OPTIONS),
             placeholder="Select Yes or No",
@@ -739,18 +755,18 @@ def screening_screen() -> None:
         st.subheader("Compensation and availability")
         col1, col2 = st.columns(2)
         current_ctc = col1.text_input(
-            "Current CTC",
+            "Current CTC *",
             value=_screening_text(saved, "current_ctc"),
             placeholder="For example: 8 LPA",
         )
         expected_ctc = col2.text_input(
-            "Expected CTC (ECTC)",
+            "Expected CTC (ECTC) *",
             value=_screening_text(saved, "expected_ctc"),
             placeholder="For example: 12 LPA",
         )
         col1, col2 = st.columns(2)
         notice_period = col1.text_input(
-            "Notice Period (NP)",
+            "Notice Period (NP) *",
             value=_screening_text(saved, "notice_period"),
             placeholder="For example: 60 days",
         )
@@ -761,7 +777,7 @@ def screening_screen() -> None:
         )
         col1, col2 = st.columns(2)
         current_location = col1.text_input(
-            "Current Location",
+            "Current Location *",
             value=_screening_text(saved, "current_location"),
             placeholder="City, State",
         )
@@ -771,7 +787,7 @@ def screening_screen() -> None:
             placeholder="City, State",
         )
         joining_availability = st.selectbox(
-            "Joining Availability",
+            "Joining Availability *",
             ["Immediate", "Serving Notice Period", "Other"],
             index=_screening_index(
                 saved,
@@ -808,19 +824,19 @@ def screening_screen() -> None:
 
         st.subheader("Profile assessment")
         communication_skills = st.text_area(
-            "Communication Skills",
+            "Communication Skills *",
             value=_screening_text(saved, "communication_skills"),
             placeholder="Describe your communication skills",
             height=80,
         )
         overall_assessment = st.text_area(
-            "Overall Profile Assessment",
+            "Overall Profile Assessment *",
             value=_screening_text(saved, "overall_assessment"),
             placeholder="Give your overall profile assessment",
             height=80,
         )
         interest_level = st.text_input(
-            "Candidate's Interest Level",
+            "Candidate's Interest Level *",
             value=_screening_text(saved, "interest_level"),
             placeholder="For example: High, Medium, or Low",
         )
@@ -832,7 +848,7 @@ def screening_screen() -> None:
         )
         col1, col2 = st.columns(2)
         travel_flexibility = col1.selectbox(
-            "Travel Flexibility to Office",
+            "Travel Flexibility to Office *",
             YES_NO_OPTIONS,
             index=_screening_index(saved, "travel_flexibility", YES_NO_OPTIONS),
             placeholder="Select Yes or No",
@@ -907,36 +923,19 @@ def screening_screen() -> None:
             "domain_experience": "Domain Experience",
             "hands_on_experience": "Hands-on Experience",
             "team_management": "Team Management Experience",
-            "team_size": "Team Size Managed",
-            "stakeholder_management": "Stakeholder Management Experience",
-            "multiple_geographies": "Multiple Geographical Business Exposure",
-            "geographies": "Geographies / Regions Handled",
-            "cross_functional": "Cross-functional Team Management",
-            "client_management": "Client Interaction & Management Experience",
             "current_ctc": "Current CTC",
             "expected_ctc": "Expected CTC (ECTC)",
             "notice_period": "Notice Period (NP)",
-            "last_working_date": "Last Working Date (LWD)",
             "current_location": "Current Location",
-            "preferred_location": "Preferred Work Location",
             "joining_availability": "Joining Availability",
-            "offer_in_hand": "Offer in Hand",
-            "offer_under_discussion": "Offer Under Discussion",
-            "offer_details": "Offer Details",
-            "reason_exploring": "Reason for Exploring Other Opportunities",
             "communication_skills": "Communication Skills",
             "overall_assessment": "Overall Profile Assessment",
             "interest_level": "Candidate's Interest Level",
-            "family_details": "Additional Relevant Family Details Information",
             "travel_flexibility": "Travel Flexibility to Office",
-            "shift_flexibility": "Work Location / Shift Flexibility",
-            "is_married": "Is she married?",
-            "has_children": "Does she have children?",
-            "children_caretaker": "If yes, who takes care of them?",
         }
         missing = [label for key, label in required_labels.items() if not answers[key]]
         if missing:
-            st.error("Please answer every question before you continue.")
+            st.error("Please answer the required questions (marked with *) before you continue.")
             st.warning("Still needed: " + ", ".join(missing))
             return
         st.session_state.screening = answers
@@ -1022,7 +1021,7 @@ def start_interview(mode: str) -> None:
         return
     st.session_state.hr_email_status = None
     st.session_state.video_connection = None
-    with st.spinner("Preparing your questions with Groq..."):
+    with st.spinner("Preparing your questions..."):
         plan_data, plan_error = api_call("POST", f"/interviews/{st.session_state.session_id}/plan")
         if plan_error:
             st.error(plan_error)
