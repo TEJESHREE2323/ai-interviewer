@@ -115,6 +115,7 @@ DEFAULTS = {
     "candidate_name": "",
     "target_role": "",
     "profile": None,
+    "screening": {},
     "questions": [],
     "chat": [],
     "current_question": None,
@@ -321,7 +322,7 @@ def render_sidebar() -> None:
 
 
 def render_step_indicator(step: str) -> None:
-    steps = ["details", "upload", "summary", "mode", "interview", "results"]
+    steps = ["details", "upload", "summary", "screening", "mode", "interview", "results"]
     if step not in steps:
         return
     index = steps.index(step)
@@ -580,12 +581,318 @@ def summary_screen() -> None:
     st.info("AI extraction can miss details. This summary is not editable in this version.")
     left, right = st.columns([1, 1])
     with left:
-        if st.button("Continue to interview mode", type="primary"):
-            go("mode")
+        if st.button("Continue to candidate screening", type="primary"):
+            go("screening")
     with right:
         if st.button("Upload a different resume"):
             st.session_state.profile = None
             go("upload")
+
+
+YES_NO_OPTIONS = ["Yes", "No"]
+
+
+def _screening_text(saved: dict, key: str) -> str:
+    return str(saved.get(key, "") or "")
+
+
+def _screening_index(saved: dict, key: str, options: list[str]):
+    value = saved.get(key)
+    return options.index(value) if value in options else None
+
+
+def screening_screen() -> None:
+    render_step_indicator("screening")
+    st.header("Candidate Screening")
+    st.caption("Please answer all questions before you continue to the interview.")
+    saved = st.session_state.screening or {}
+    women_options = ["Yes", "No", "Not applicable"]
+
+    with st.form("candidate_screening_form"):
+        st.subheader("Experience and technical background")
+        col1, col2 = st.columns(2)
+        total_experience = col1.text_input(
+            "Total Years of Experience",
+            value=_screening_text(saved, "total_experience"),
+            placeholder="For example: 5 years",
+        )
+        relevant_experience = col2.text_input(
+            "Relevant Experience",
+            value=_screening_text(saved, "relevant_experience"),
+            placeholder="For example: 3 years",
+        )
+        col1, col2 = st.columns(2)
+        technical_stacks = col1.text_area(
+            "Technical Stacks",
+            value=_screening_text(saved, "technical_stacks"),
+            placeholder="List the tools and technologies you have used",
+            height=90,
+        )
+        domain_experience = col2.text_area(
+            "Domain Experience",
+            value=_screening_text(saved, "domain_experience"),
+            placeholder="List the industries or domains you have worked in",
+            height=90,
+        )
+        hands_on_experience = st.text_area(
+            "Hands-on Experience",
+            value=_screening_text(saved, "hands_on_experience"),
+            placeholder="Describe the work you have done yourself",
+            height=90,
+        )
+
+        st.subheader("Leadership and stakeholder experience")
+        col1, col2 = st.columns(2)
+        team_management = col1.selectbox(
+            "Team Management Experience",
+            YES_NO_OPTIONS,
+            index=_screening_index(saved, "team_management", YES_NO_OPTIONS),
+            placeholder="Select Yes or No",
+        )
+        team_size = col2.text_input(
+            "Team Size Managed",
+            value=_screening_text(saved, "team_size"),
+            placeholder="Type the team size, or Not applicable",
+        )
+        col1, col2 = st.columns(2)
+        stakeholder_management = col1.selectbox(
+            "Stakeholder Management Experience",
+            YES_NO_OPTIONS,
+            index=_screening_index(saved, "stakeholder_management", YES_NO_OPTIONS),
+            placeholder="Select Yes or No",
+        )
+        multiple_geographies = col2.selectbox(
+            "Multiple Geographical Business Exposure",
+            YES_NO_OPTIONS,
+            index=_screening_index(saved, "multiple_geographies", YES_NO_OPTIONS),
+            placeholder="Select Yes or No",
+        )
+        geographies = st.text_input(
+            "Geographies / Regions Handled",
+            value=_screening_text(saved, "geographies"),
+            placeholder="Type the regions, or Not applicable",
+        )
+        col1, col2 = st.columns(2)
+        cross_functional = col1.text_input(
+            "Cross-functional Team Management",
+            value=_screening_text(saved, "cross_functional"),
+            placeholder="Type Yes/No or details",
+        )
+        client_management = col2.text_input(
+            "Client Interaction & Management Experience",
+            value=_screening_text(saved, "client_management"),
+            placeholder="Type Yes/No or details",
+        )
+
+        st.subheader("Compensation and availability")
+        col1, col2 = st.columns(2)
+        current_ctc = col1.text_input(
+            "Current CTC",
+            value=_screening_text(saved, "current_ctc"),
+            placeholder="For example: 8 LPA",
+        )
+        expected_ctc = col2.text_input(
+            "Expected CTC (ECTC)",
+            value=_screening_text(saved, "expected_ctc"),
+            placeholder="For example: 12 LPA",
+        )
+        col1, col2 = st.columns(2)
+        notice_period = col1.text_input(
+            "Notice Period (NP)",
+            value=_screening_text(saved, "notice_period"),
+            placeholder="For example: 60 days",
+        )
+        last_working_date = col2.text_input(
+            "Last Working Date (LWD)",
+            value=_screening_text(saved, "last_working_date"),
+            placeholder="DD-MM-YYYY or Not applicable",
+        )
+        col1, col2 = st.columns(2)
+        current_location = col1.text_input(
+            "Current Location",
+            value=_screening_text(saved, "current_location"),
+            placeholder="City, State",
+        )
+        preferred_location = col2.text_input(
+            "Preferred Work Location",
+            value=_screening_text(saved, "preferred_location"),
+            placeholder="City, State",
+        )
+        joining_availability = st.selectbox(
+            "Joining Availability",
+            ["Immediate", "Serving Notice Period", "Other"],
+            index=_screening_index(
+                saved,
+                "joining_availability",
+                ["Immediate", "Serving Notice Period", "Other"],
+            ),
+            placeholder="Select availability",
+        )
+        col1, col2 = st.columns(2)
+        offer_in_hand = col1.selectbox(
+            "Offer in Hand",
+            YES_NO_OPTIONS,
+            index=_screening_index(saved, "offer_in_hand", YES_NO_OPTIONS),
+            placeholder="Select Yes or No",
+        )
+        offer_under_discussion = col2.selectbox(
+            "Offer Under Discussion",
+            YES_NO_OPTIONS,
+            index=_screening_index(saved, "offer_under_discussion", YES_NO_OPTIONS),
+            placeholder="Select Yes or No",
+        )
+        offer_details = st.text_input(
+            "Offer Details",
+            value=_screening_text(saved, "offer_details"),
+            placeholder="Offered CTC / Expected Joining Date, or Not applicable",
+        )
+        reason_exploring = st.text_area(
+            "Reason for Exploring Other Opportunities",
+            value=_screening_text(saved, "reason_exploring"),
+            placeholder=("If you hold an offer, why are you still looking for a change? "
+                         "Write Not applicable if you do not hold an offer."),
+            height=90,
+        )
+
+        st.subheader("Profile assessment")
+        communication_skills = st.text_area(
+            "Communication Skills",
+            value=_screening_text(saved, "communication_skills"),
+            placeholder="Describe your communication skills",
+            height=80,
+        )
+        overall_assessment = st.text_area(
+            "Overall Profile Assessment",
+            value=_screening_text(saved, "overall_assessment"),
+            placeholder="Give your overall profile assessment",
+            height=80,
+        )
+        interest_level = st.text_input(
+            "Candidate's Interest Level",
+            value=_screening_text(saved, "interest_level"),
+            placeholder="For example: High, Medium, or Low",
+        )
+        family_details = st.text_area(
+            "Additional Relevant Family Details Information",
+            value=_screening_text(saved, "family_details"),
+            placeholder="Type details, or Not applicable",
+            height=80,
+        )
+        col1, col2 = st.columns(2)
+        travel_flexibility = col1.selectbox(
+            "Travel Flexibility to Office",
+            YES_NO_OPTIONS,
+            index=_screening_index(saved, "travel_flexibility", YES_NO_OPTIONS),
+            placeholder="Select Yes or No",
+        )
+        shift_flexibility = col2.text_input(
+            "Work Location / Shift Flexibility",
+            value=_screening_text(saved, "shift_flexibility"),
+            placeholder="For example: Open to relocation or night shift",
+        )
+
+        st.subheader("If Women Hire")
+        st.caption("Answer these questions if they apply to you. Choose 'Not applicable' if they do not.")
+        is_married = st.selectbox(
+            "Is she married?",
+            women_options,
+            index=_screening_index(saved, "is_married", women_options),
+            placeholder="Select an option",
+        )
+        has_children = st.selectbox(
+            "Does she have children?",
+            women_options,
+            index=_screening_index(saved, "has_children", women_options),
+            placeholder="Select an option",
+        )
+        children_caretaker = st.text_input(
+            "If yes, who takes care of them?",
+            value=_screening_text(saved, "children_caretaker"),
+            placeholder="Type details, or Not applicable",
+        )
+
+        submitted = st.form_submit_button("Continue to interview mode", type="primary")
+
+    if submitted:
+        answers = {
+            "total_experience": total_experience.strip(),
+            "relevant_experience": relevant_experience.strip(),
+            "technical_stacks": technical_stacks.strip(),
+            "domain_experience": domain_experience.strip(),
+            "hands_on_experience": hands_on_experience.strip(),
+            "team_management": team_management or "",
+            "team_size": team_size.strip(),
+            "stakeholder_management": stakeholder_management or "",
+            "multiple_geographies": multiple_geographies or "",
+            "geographies": geographies.strip(),
+            "cross_functional": cross_functional.strip(),
+            "client_management": client_management.strip(),
+            "current_ctc": current_ctc.strip(),
+            "expected_ctc": expected_ctc.strip(),
+            "notice_period": notice_period.strip(),
+            "last_working_date": last_working_date.strip(),
+            "current_location": current_location.strip(),
+            "preferred_location": preferred_location.strip(),
+            "joining_availability": joining_availability or "",
+            "offer_in_hand": offer_in_hand or "",
+            "offer_under_discussion": offer_under_discussion or "",
+            "offer_details": offer_details.strip(),
+            "reason_exploring": reason_exploring.strip(),
+            "communication_skills": communication_skills.strip(),
+            "overall_assessment": overall_assessment.strip(),
+            "interest_level": interest_level.strip(),
+            "family_details": family_details.strip(),
+            "travel_flexibility": travel_flexibility or "",
+            "shift_flexibility": shift_flexibility.strip(),
+            "is_married": is_married or "",
+            "has_children": has_children or "",
+            "children_caretaker": children_caretaker.strip(),
+        }
+        required_labels = {
+            "total_experience": "Total Years of Experience",
+            "relevant_experience": "Relevant Experience",
+            "technical_stacks": "Technical Stacks",
+            "domain_experience": "Domain Experience",
+            "hands_on_experience": "Hands-on Experience",
+            "team_management": "Team Management Experience",
+            "team_size": "Team Size Managed",
+            "stakeholder_management": "Stakeholder Management Experience",
+            "multiple_geographies": "Multiple Geographical Business Exposure",
+            "geographies": "Geographies / Regions Handled",
+            "cross_functional": "Cross-functional Team Management",
+            "client_management": "Client Interaction & Management Experience",
+            "current_ctc": "Current CTC",
+            "expected_ctc": "Expected CTC (ECTC)",
+            "notice_period": "Notice Period (NP)",
+            "last_working_date": "Last Working Date (LWD)",
+            "current_location": "Current Location",
+            "preferred_location": "Preferred Work Location",
+            "joining_availability": "Joining Availability",
+            "offer_in_hand": "Offer in Hand",
+            "offer_under_discussion": "Offer Under Discussion",
+            "offer_details": "Offer Details",
+            "reason_exploring": "Reason for Exploring Other Opportunities",
+            "communication_skills": "Communication Skills",
+            "overall_assessment": "Overall Profile Assessment",
+            "interest_level": "Candidate's Interest Level",
+            "family_details": "Additional Relevant Family Details Information",
+            "travel_flexibility": "Travel Flexibility to Office",
+            "shift_flexibility": "Work Location / Shift Flexibility",
+            "is_married": "Is she married?",
+            "has_children": "Does she have children?",
+            "children_caretaker": "If yes, who takes care of them?",
+        }
+        missing = [label for key, label in required_labels.items() if not answers[key]]
+        if missing:
+            st.error("Please answer every question before you continue.")
+            st.warning("Still needed: " + ", ".join(missing))
+            return
+        st.session_state.screening = answers
+        go("mode")
+
+    st.divider()
+    if st.button("Back to resume summary"):
+        go("summary")
 
 
 def mode_screen() -> None:
@@ -635,8 +942,8 @@ def mode_screen() -> None:
                 st.caption("The video service is not set up. Please use text mode.")
 
     st.divider()
-    if st.button("Back to resume summary"):
-        go("summary")
+    if st.button("Back to candidate screening"):
+        go("screening")
 
 
 def start_interview(mode: str) -> None:
@@ -1029,7 +1336,7 @@ def results_screen() -> None:
 IN_VIDEO_ROOM = st.session_state.step == "interview" and st.session_state.mode == "video"
 STEP = st.session_state.step
 AUTH_REQUIRED = {
-    "welcome", "details", "upload", "summary", "mode", "interview",
+    "welcome", "details", "upload", "summary", "screening", "mode", "interview",
     "no_answers", "evaluation_failed", "results",
 }
 if STEP in AUTH_REQUIRED and not (
@@ -1057,6 +1364,8 @@ elif STEP == "upload":
     upload_screen()
 elif STEP == "summary":
     summary_screen()
+elif STEP == "screening":
+    screening_screen()
 elif STEP == "mode":
     mode_screen()
 elif STEP == "interview" and st.session_state.mode == "video":
