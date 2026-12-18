@@ -26,7 +26,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="AI Interviewer",
+    title="Thought Frameworks Interviewer",
     description="Resume-aware mock interviews with Groq.",
     version="1.0.0",
     lifespan=lifespan,

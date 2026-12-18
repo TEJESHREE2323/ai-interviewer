@@ -1,4 +1,4 @@
-"""Landing page for AI Interviewer.
+"""Landing page for Thought Frameworks Interviewer.
 
 Renders a premium SaaS-style marketing page inside Streamlit. Navigation to the
 existing interview application is done through the ``?go=dashboard`` query
@@ -42,8 +42,8 @@ LANDING_HTML = """
   <header class="lp-header">
     <div class="lp-header-inner">
       <a class="lp-brand" href="#top">
-        <span class="lp-brand-icon">AI</span>
-        <span>AI Interviewer</span>
+        <span class="lp-brand-icon">TF</span>
+        <span>Thought Frameworks Interviewer</span>
       </a>
       <nav class="lp-nav">
         <a href="#top">Home</a>
@@ -128,31 +128,31 @@ LANDING_HTML = """
     <p class="lp-section-sub">Everything you need to practice, understand your gaps, and improve your interview readiness in one place.</p>
     <div class="lp-steps">
       <div class="lp-step">
-        <div class="lp-step-num">STEP 01</div>
+        <div class="lp-step-num">Step 1</div>
         <h3>Enter Your Details</h3>
         <p>Start by entering your name and the job role you are preparing for. Your interview experience begins with your career goal.</p>
         <div class="lp-step-visual">Name and target role fields</div>
       </div>
       <div class="lp-step">
-        <div class="lp-step-num">STEP 02</div>
+        <div class="lp-step-num">Step 2</div>
         <h3>Upload Your R&eacute;sum&eacute;</h3>
         <p>Upload your r&eacute;sum&eacute; in PDF format. AI analyzes your background, experience, and existing skills to understand your profile.</p>
         <div class="lp-step-visual">PDF upload card with analysis indicator</div>
       </div>
       <div class="lp-step">
-        <div class="lp-step-num">STEP 03</div>
+        <div class="lp-step-num">Step 3</div>
         <h3>Choose Your Interview Mode</h3>
         <p>Choose the experience that suits you. Practice through a video interview or have a conversation with the AI using text.</p>
         <div class="lp-step-visual">Video Interview &middot; Text Interview</div>
       </div>
       <div class="lp-step">
-        <div class="lp-step-num">STEP 04</div>
-        <h3>Take Your AI Interview</h3>
+        <div class="lp-step-num">Step 4</div>
+        <h3>Take Your Interview</h3>
         <p>Answer personalized interview questions in a focused 5&ndash;10 minute session designed around your selected job role and r&eacute;sum&eacute;.</p>
         <div class="lp-step-visual">Question, timer, conversation area</div>
       </div>
       <div class="lp-step">
-        <div class="lp-step-num">STEP 05</div>
+        <div class="lp-step-num">Step 5</div>
         <h3>Get Your Performance Report</h3>
         <p>Receive an overall score, detailed feedback for every answer, missing skill identification, and a personalized project recommendation.</p>
         <div class="lp-step-visual">Professional scorecard preview</div>
@@ -262,7 +262,7 @@ LANDING_HTML = """
         <p>Get structured feedback, discover skill gaps, and leave with a clear next step for your career.</p>
       </div>
       <div>
-        <div class="lp-section-eyebrow">WHY CHOOSE AI INTERVIEWER</div>
+        <div class="lp-section-eyebrow">WHY CHOOSE THOUGHT FRAMEWORKS INTERVIEWER</div>
         <h2>Practice With Purpose. Improve With Clarity.</h2>
         <p class="lp-section-sub">A focused interview experience that turns practice into progress.</p>
         <div class="lp-benefits">
@@ -311,8 +311,8 @@ LANDING_HTML = """
     <div class="lp-footer-inner">
       <div class="lp-footer-brand">
         <div class="lp-brand">
-          <span class="lp-brand-icon">AI</span>
-          <span>AI Interviewer</span>
+          <span class="lp-brand-icon">TF</span>
+          <span>Thought Frameworks Interviewer</span>
         </div>
         <p>An AI-powered interview preparation platform designed to help candidates practice, learn, and improve.</p>
       </div>
@@ -323,7 +323,7 @@ LANDING_HTML = """
         <a href="?go=dashboard">Go to Dashboard</a>
       </div>
     </div>
-    <div class="lp-footer-bottom">&copy; 2026 AI Interviewer. All rights reserved.</div>
+    <div class="lp-footer-bottom">&copy; 2026 Thought Frameworks Interviewer. All rights reserved.</div>
   </footer>
 </div>
 """

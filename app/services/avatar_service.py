@@ -10,6 +10,7 @@ every plan. See https://docs.bey.dev/api-reference/agents/create-agent.
 """
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timezone
 
 import httpx
@@ -19,6 +20,7 @@ from app.services.errors import VideoUnavailableError
 
 DEFAULT_API_URL = "https://api.bey.dev"
 ROOM_URL_TEMPLATE = "https://bey.chat/{agent_id}"
+logger = logging.getLogger("ai_interviewer.avatar")
 
 
 class AvatarService:
@@ -119,6 +121,20 @@ class AvatarService:
             response.raise_for_status()
             data = response.json()
         except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            logger.warning("Beyond Presence agent check failed: status=%s", status)
+            if status in (401, 403):
+                raise VideoUnavailableError(
+                    "The video service rejected the server key. Check BEYOND_PRESENCE_API_KEY on the server."
+                ) from exc
+            if status == 404:
+                raise VideoUnavailableError(
+                    "The video service did not find the agent. Check BEYOND_PRESENCE_AGENT_ID on the server."
+                ) from exc
+            if status == 429:
+                raise VideoUnavailableError(
+                    "The video service is busy (rate limit). Please retry in a moment."
+                ) from exc
             raise VideoUnavailableError(
                 "The video service rejected the interview room. Please retry or use text mode."
             ) from exc

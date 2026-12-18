@@ -1,4 +1,4 @@
-"""Streamlit front end for AI Interviewer.
+"""Streamlit front end for Thought Frameworks Interviewer.
 
 Run the FastAPI backend first, then:
     streamlit run frontend/streamlit_app.py
@@ -15,7 +15,7 @@ import streamlit as st
 
 from landing import render_landing
 
-st.set_page_config(page_title="AI Interviewer", page_icon="🎤", layout="wide")
+st.set_page_config(page_title="Thought Frameworks Interviewer", page_icon="🎤", layout="wide")
 
 # Streamlit Cloud keeps secrets in st.secrets. Copy them to environment
 # variables so the backend can read them too.
@@ -289,7 +289,7 @@ def render_header() -> None:
 
 def render_sidebar() -> None:
     with st.sidebar:
-        st.markdown("### AI Interviewer")
+        st.markdown("### Thought Frameworks Interviewer")
         st.caption("Resume-aware mock interviews with a Groq-powered interviewer.")
         if st.session_state.session_id:
             st.divider()
@@ -325,7 +325,17 @@ def render_step_indicator(step: str) -> None:
     if step not in steps:
         return
     index = steps.index(step)
-    st.progress((index + 1) / len(steps), text=f"Step {index + 1} of {len(steps)}")
+    percent = ((index + 1) / len(steps)) * 100
+    st.markdown(
+        f'<div style="margin:0 0 1rem 0;">'
+        f'<div style="font-size:0.9rem;font-weight:600;color:#0B1F3A;line-height:1.6;'
+        f'margin-bottom:0.35rem;overflow:visible;white-space:normal;">'
+        f'Step {index + 1} of {len(steps)}</div>'
+        f'<div style="height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;">'
+        f'<div style="height:100%;width:{percent:.1f}%;background:#0B1F3A;"></div>'
+        f'</div></div>',
+        unsafe_allow_html=True,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -417,7 +427,7 @@ def signup_screen() -> None:
 
 
 def welcome_screen() -> None:
-    st.markdown('<div class="hero-title">AI Interviewer</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-title">Thought Frameworks Interviewer</div>', unsafe_allow_html=True)
     st.markdown(
  '<div class="hero-sub">Practise a real interview for your target role, using your own resume.</div>',
         unsafe_allow_html=True,
@@ -594,7 +604,7 @@ def mode_screen() -> None:
                 unsafe_allow_html=True,
             )
             st.subheader("Text Interview")
-            st.write("Chat with Arjun, your AI interviewer. Type your answers.")
+            st.write("Chat with Arjun, your interviewer. Type your answers.")
             st.caption("Best for a quick, focused practice session. Works without video.")
             if st.button("Start text interview", type="primary", use_container_width=True):
                 start_interview("text")

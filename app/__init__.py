@@ -1,1 +1,1 @@
-"""AI Interviewer backend application package."""
+"""Thought Frameworks Interviewer backend application package."""

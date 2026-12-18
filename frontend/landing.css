@@ -40,7 +40,8 @@
 }
 .lp-brand {
   display: flex; align-items: center; gap: 10px;
-  font-weight: 700; font-size: 18px; color: var(--navy); text-decoration: none;
+  font-weight: 700; font-size: 18px; color: var(--navy);
+  text-decoration: none !important; white-space: nowrap; flex-shrink: 0;
 }
 .lp-brand-icon {
   width: 32px; height: 32px; border-radius: 8px;
@@ -177,7 +178,7 @@
 .lp-step {
   background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px;
 }
-.lp-step-num { font-size: 12px; font-weight: 700; color: var(--sky); margin-bottom: 8px; }
+.lp-step-num { font-size: 13px; font-weight: 700; color: var(--sky); margin-bottom: 8px; line-height: 1.5; letter-spacing: .04em; overflow: visible; }
 .lp-step h3 { font-size: 16px; color: var(--navy); margin: 0 0 8px; }
 .lp-step p { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0 0 12px; }
 .lp-step-visual {
@@ -303,6 +304,7 @@
   .lp-trust-inner { grid-template-columns: 1fr 1fr; }
   .lp-nav { display: none; }
   .lp-mobile-menu { display: block; }
+  .lp-header-cta { display: none; }
 }
 @media (max-width: 600px) {
   .lp-hero h1 { font-size: 34px; }

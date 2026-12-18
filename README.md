@@ -1,4 +1,4 @@
-# AI Interviewer
+# Thought Frameworks Interviewer
 
 Resume-aware mock interviews. A candidate enters a name and a target role, uploads a PDF
 resume, answers interview questions, and receives a rubric-based practice report.
