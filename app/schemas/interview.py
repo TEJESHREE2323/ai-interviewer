@@ -184,12 +184,30 @@ class EvaluationResult(BaseModel):
     overall_feedback: str = ""
 
 
+class ReportEmailRequest(BaseModel):
+    hr_email: str = Field(min_length=3, max_length=254)
+
+    @field_validator("hr_email")
+    @classmethod
+    def clean_email(cls, value: str) -> str:
+        return value.strip().lower()
+
+
+class ReportEmailResponse(BaseModel):
+    sent: bool
+    to: str
+    message_id: str = ""
+    sent_at: datetime | None = None
+    message: str = ""
+
+
 class ReportOut(EvaluationResult):
     session_id: str
     candidate_name: str
     target_role: str
     interview_mode: str
     interview_date: datetime | None = None
+    completed_at: datetime | None = None
     partial: bool = False
     disclaimer: str = (
         "This report is AI-generated practice feedback. It is not a hiring decision "

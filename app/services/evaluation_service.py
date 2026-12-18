@@ -167,6 +167,7 @@ class EvaluationService:
             "target_role": session.target_role,
             "interview_mode": session.interview_mode or "text",
             "interview_date": session.created_at,
+            "completed_at": session.completed_at,
             "overall_score": round(float(report.overall_score), 1),
             "category_scores": report.category_scores,
             "strengths": report.strengths,

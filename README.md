@@ -100,6 +100,7 @@ See `.env.example`. Important values:
 - `SCORING_WEIGHTS` as JSON. Weights are normalised, so they need not sum exactly to 1.
 - `ENABLE_VIDEO_INTERVIEW` (default false).
 - `BEYOND_PRESENCE_API_KEY`, `BEYOND_PRESENCE_AGENT_ID` and `BEYOND_PRESENCE_API_URL` for video mode. The agent id comes from `POST /v1/agents`; users join the agent's room at `https://bey.chat/<agent-id>`.
+- `BREVO_API_KEY`, `EMAIL_FROM` and `EMAIL_FROM_NAME` for report emails. After an interview, the full report is sent to the HR email entered on the mode page. Verify `EMAIL_FROM` as a sender in Brevo first.
 
 ## Project layout
 

@@ -85,6 +85,9 @@ class Settings:
     max_answer_chars: int = 6000
     max_name_chars: int = 120
     max_role_chars: int = 160
+    brevo_api_key: str = ""
+    email_from: str = ""
+    email_from_name: str = "Thought Frameworks Interviewer"
     upload_dir: Path = BASE_DIR / "uploads"
     scoring_weights: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_WEIGHTS))
 
@@ -99,6 +102,10 @@ class Settings:
             and self.beyond_presence_api_key
             and self.beyond_presence_agent_id
         )
+
+    @property
+    def email_configured(self) -> bool:
+        return bool(self.brevo_api_key and self.email_from)
 
 
 def get_settings() -> Settings:
@@ -121,6 +128,9 @@ def get_settings() -> Settings:
         max_answer_chars=_get_int("MAX_ANSWER_CHARS", 6000),
         max_name_chars=_get_int("MAX_NAME_CHARS", 120),
         max_role_chars=_get_int("MAX_ROLE_CHARS", 160),
+        brevo_api_key=os.getenv("BREVO_API_KEY", "").strip(),
+        email_from=os.getenv("EMAIL_FROM", "").strip(),
+        email_from_name=os.getenv("EMAIL_FROM_NAME", "Thought Frameworks Interviewer").strip(),
         upload_dir=BASE_DIR / "uploads",
         scoring_weights=_get_weights(),
     )

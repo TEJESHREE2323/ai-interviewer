@@ -8,6 +8,7 @@ from app.config import Settings, get_settings
 from app.database.connection import get_db
 from app.database.repository import InterviewRepository
 from app.services.avatar_service import AvatarService
+from app.services.email_service import EmailService
 from app.services.evaluation_service import EvaluationService
 from app.services.groq_service import GroqService
 from app.services.interview_service import InterviewService
@@ -51,3 +52,7 @@ def evaluation_service_dep(
 
 def avatar_service_dep(settings: Settings = Depends(settings_dep)) -> AvatarService:
     return AvatarService(settings)
+
+
+def email_service_dep(settings: Settings = Depends(settings_dep)) -> EmailService:
+    return EmailService(settings)

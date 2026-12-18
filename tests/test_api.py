@@ -184,3 +184,64 @@ def test_health_does_not_leak_secrets(client):
     assert body["status"] == "ok"
     assert "test-key" not in response.text
     assert "groq_api_key" not in body
+
+
+def test_email_report_sends_date_time_and_feedback(client, monkeypatch):
+    sid = create_session(client, name="Alex Doe", role="Python Developer")["session_id"]
+    client.post(
+        f"/api/v1/interviews/{sid}/resume",
+        files={"file": ("resume.pdf", build_pdf(RESUME_TEXT), "application/pdf")},
+    )
+    client.post(f"/api/v1/interviews/{sid}/plan")
+    client.post(f"/api/v1/interviews/{sid}/start", json={"mode": "text"})
+    client.post(
+        f"/api/v1/interviews/{sid}/answers",
+        json={"question_id": "Q1", "answer_text": LONG_ANSWER},
+    )
+    client.post(f"/api/v1/interviews/{sid}/complete")
+    report = client.post(f"/api/v1/interviews/{sid}/evaluate")
+    assert report.status_code == 200, report.text
+    assert report.json()["completed_at"]
+
+    sent = {}
+
+    class FakeResponse:
+        status_code = 201
+
+        def json(self):
+            return {"messageId": "msg_123"}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        sent.update({"url": url, "headers": headers, "payload": json})
+        return FakeResponse()
+
+    monkeypatch.setenv("BREVO_API_KEY", "brevo-test-key")
+    monkeypatch.setenv("EMAIL_FROM", "hr@example.com")
+    monkeypatch.setattr("app.services.email_service.httpx.post", fake_post)
+
+    response = client.post(
+        f"/api/v1/interviews/{sid}/email-report",
+        json={"hr_email": "HR@Example.com"},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["sent"] is True
+    assert body["to"] == "hr@example.com"
+    assert sent["url"] == "https://api.brevo.com/v3/smtp/email"
+    assert sent["headers"]["api-key"] == "brevo-test-key"
+    payload = sent["payload"]
+    assert payload["to"] == [{"email": "hr@example.com"}]
+    assert payload["sender"]["email"] == "hr@example.com"
+    assert "Alex Doe" in payload["subject"]
+    assert "Interview date and time:" in payload["htmlContent"]
+    assert "IST" in payload["htmlContent"]
+    assert "Overall score: 82 / 100" in payload["htmlContent"]
+    assert "Question-wise feedback" in payload["htmlContent"]
+    assert "Clear and relevant answer." in payload["htmlContent"]
+
+    bad = client.post(
+        f"/api/v1/interviews/{sid}/email-report",
+        json={"hr_email": "not-an-email"},
+    )
+    assert bad.status_code == 422
+    assert bad.json()["error"]["code"] == "INVALID_EMAIL"

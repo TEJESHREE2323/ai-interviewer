@@ -76,6 +76,7 @@ def health() -> dict:
         "llm_configured": bool(settings.groq_api_key),
         "model": settings.groq_model,
         "video_available": settings.video_configured,
+        "email_configured": settings.email_configured,
     }
 
 

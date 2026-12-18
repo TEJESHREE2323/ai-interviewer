@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -127,6 +128,8 @@ DEFAULTS = {
     "video_connection": None,
     "error": None,
     "notice": None,
+    "hr_email": "",
+    "hr_email_status": None,
 }
 for key, value in DEFAULTS.items():
     st.session_state.setdefault(key, value)
@@ -247,6 +250,52 @@ def score_band(score: float) -> str:
     if score <= 80:
         return "Good"
     return "Strong"
+
+
+def _valid_email(value: str) -> bool:
+    value = (value or "").strip()
+    if "@" not in value or "." not in value.split("@")[-1]:
+        return False
+    return not any(ch.isspace() for ch in value)
+
+
+def format_ist(value) -> str:
+    """Show a saved date and time in Indian Standard Time."""
+    if not value:
+        return ""
+    raw = str(value).strip()
+    if not raw:
+        return ""
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return raw[:10]
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    ist = parsed.astimezone(timezone(timedelta(hours=5, minutes=30)))
+    hour = ist.strftime("%I:%M %p").lstrip("0")
+    return f"{ist.day} {ist.strftime('%b %Y')}, {hour} IST"
+
+
+def send_report_to_hr(hr_email: str, report: dict) -> None:
+    with st.spinner(f"Sending the report to {hr_email}..."):
+        data, error = api_call(
+            "POST",
+            f"/interviews/{st.session_state.session_id}/email-report",
+            json={"hr_email": hr_email},
+        )
+    if error or not data or not data.get("sent"):
+        st.session_state.hr_email_status = {
+            "sent": False,
+            "to": hr_email,
+            "message": error or "The email could not be sent.",
+        }
+        return
+    st.session_state.hr_email_status = {
+        "sent": True,
+        "to": data.get("to", hr_email),
+        "message": data.get("message", f"Report sent to {hr_email}."),
+    }
 
 
 def render_header() -> None:
@@ -898,6 +947,16 @@ def screening_screen() -> None:
 def mode_screen() -> None:
     render_step_indicator("mode")
     st.header("Choose your interview mode")
+    st.text_input(
+        "HR email (optional)",
+        key="hr_email",
+        placeholder="hr@company.com",
+        help="The full report is sent to this email when the interview ends.",
+    )
+    st.caption(
+        "Add an HR email to get the report, score, feedback, date and time by email "
+        "after the interview."
+    )
     session = fetch_session()
     video_available = bool(session.get("video_available")) if session else False
     st.session_state.video_available = video_available
@@ -947,6 +1006,11 @@ def mode_screen() -> None:
 
 
 def start_interview(mode: str) -> None:
+    hr_email = (st.session_state.get("hr_email") or "").strip()
+    if hr_email and not _valid_email(hr_email):
+        st.error("Please enter a valid HR email address, or leave it empty.")
+        return
+    st.session_state.hr_email_status = None
     st.session_state.video_connection = None
     with st.spinner("Preparing your questions with Groq..."):
         plan_data, plan_error = api_call("POST", f"/interviews/{st.session_state.session_id}/plan")
@@ -1211,6 +1275,7 @@ def evaluate_interview() -> None:
         go("evaluation_failed")
         return
     st.session_state.report = report
+    st.session_state.hr_email_status = None
     go("results")
 
 
@@ -1260,7 +1325,8 @@ def results_screen() -> None:
     st.header("Your interview report")
     st.write(
         f"**{report['candidate_name']}** — {report['target_role']} · "
-        f"{report['interview_mode'].title()} interview · {str(report.get('interview_date') or '')[:10]}"
+        f"{report['interview_mode'].title()} interview · "
+        f"{format_ist(report.get('completed_at') or report.get('interview_date'))}"
     )
     if report.get("partial"):
         st.warning("This report is based on a partial interview. Some questions were not answered.")
@@ -1317,6 +1383,24 @@ def results_screen() -> None:
 
     st.divider()
     st.caption(report.get("disclaimer", ""))
+    hr_email = (st.session_state.get("hr_email") or "").strip()
+    if hr_email:
+        if st.session_state.get("hr_email_status") is None:
+            send_report_to_hr(hr_email, report)
+        status = st.session_state.get("hr_email_status") or {}
+        if status.get("sent"):
+            st.success(
+                f"Report and feedback sent to {status.get('to', hr_email)} "
+                "with the interview date and time."
+            )
+        else:
+            st.warning(
+                f"Could not send the report to {status.get('to', hr_email)}: "
+                f"{status.get('message', '')}"
+            )
+            if st.button("Send the report email again"):
+                st.session_state.hr_email_status = None
+                st.rerun()
     left, right = st.columns([1, 1])
     with left:
         if st.button("Retake interview", type="primary"):
