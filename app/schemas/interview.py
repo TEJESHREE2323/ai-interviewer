@@ -185,7 +185,7 @@ class EvaluationResult(BaseModel):
 
 
 class ReportEmailRequest(BaseModel):
-    hr_email: str = Field(min_length=3, max_length=254)
+    hr_email: str = Field(default="", max_length=500)
 
     @field_validator("hr_email")
     @classmethod

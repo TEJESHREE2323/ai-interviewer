@@ -128,7 +128,6 @@ DEFAULTS = {
     "video_connection": None,
     "error": None,
     "notice": None,
-    "hr_email": "",
     "hr_email_status": None,
 }
 for key, value in DEFAULTS.items():
@@ -252,13 +251,6 @@ def score_band(score: float) -> str:
     return "Strong"
 
 
-def _valid_email(value: str) -> bool:
-    value = (value or "").strip()
-    if "@" not in value or "." not in value.split("@")[-1]:
-        return False
-    return not any(ch.isspace() for ch in value)
-
-
 def format_ist(value) -> str:
     """Show a saved date and time in Indian Standard Time."""
     if not value:
@@ -277,24 +269,24 @@ def format_ist(value) -> str:
     return f"{ist.day} {ist.strftime('%b %Y')}, {hour} IST"
 
 
-def send_report_to_hr(hr_email: str, report: dict) -> None:
-    with st.spinner(f"Sending the report to {hr_email}..."):
+def send_report_to_hr(report: dict) -> None:
+    with st.spinner("Sending the report to HR..."):
         data, error = api_call(
             "POST",
             f"/interviews/{st.session_state.session_id}/email-report",
-            json={"hr_email": hr_email},
+            json={},
         )
     if error or not data or not data.get("sent"):
         st.session_state.hr_email_status = {
             "sent": False,
-            "to": hr_email,
+            "to": "",
             "message": error or "The email could not be sent.",
         }
         return
     st.session_state.hr_email_status = {
         "sent": True,
-        "to": data.get("to", hr_email),
-        "message": data.get("message", f"Report sent to {hr_email}."),
+        "to": data.get("to", ""),
+        "message": data.get("message", "Report sent to HR."),
     }
 
 
@@ -947,16 +939,9 @@ def screening_screen() -> None:
 def mode_screen() -> None:
     render_step_indicator("mode")
     st.header("Choose your interview mode")
-    st.text_input(
-        "HR email (optional)",
-        key="hr_email",
-        placeholder="hr@company.com",
-        help="The full report is sent to this email when the interview ends.",
-    )
     st.caption(
-        "Add an HR email to get the report, score, feedback, date and time by email "
-        "after the interview. Anyone can also send the report to any email from the "
-        "report page."
+        "When the interview ends, the report, score, feedback, date and time are "
+        "sent to HR automatically."
     )
     session = fetch_session()
     video_available = bool(session.get("video_available")) if session else False
@@ -1007,10 +992,6 @@ def mode_screen() -> None:
 
 
 def start_interview(mode: str) -> None:
-    hr_email = (st.session_state.get("hr_email") or "").strip()
-    if hr_email and not _valid_email(hr_email):
-        st.error("Please enter a valid HR email address, or leave it empty.")
-        return
     st.session_state.hr_email_status = None
     st.session_state.video_connection = None
     with st.spinner("Preparing your questions with Groq..."):
@@ -1384,44 +1365,21 @@ def results_screen() -> None:
 
     st.divider()
     st.caption(report.get("disclaimer", ""))
-    hr_email = (st.session_state.get("hr_email") or "").strip()
-    if hr_email and st.session_state.get("hr_email_status") is None:
-        send_report_to_hr(hr_email, report)
-
-    st.subheader("Send this report by email")
-    st.caption(
-        "Enter any email address. The report, score, feedback, date and time are "
-        "sent to that address. You can do this as many times as you like."
-    )
-    with st.form("send_report_email_form", border=True):
-        to_email = st.text_input(
-            "Email address",
-            value=hr_email,
-            placeholder="name@company.com",
-        )
-        send_clicked = st.form_submit_button("Send report by email")
-    if send_clicked:
-        clean_email = to_email.strip()
-        if not _valid_email(clean_email):
-            st.error("Please enter a valid email address.")
-        else:
-            send_report_to_hr(clean_email, report)
-
+    if st.session_state.get("hr_email_status") is None:
+        send_report_to_hr(report)
     status = st.session_state.get("hr_email_status") or {}
-    if status.get("to"):
-        if status.get("sent"):
-            st.success(
-                f"Report and feedback sent to {status['to']} "
-                "with the interview date and time."
-            )
-        else:
-            st.warning(
-                f"Could not send the report to {status['to']}: "
-                f"{status.get('message', '')}"
-            )
-            if st.button("Send the report email again"):
-                send_report_to_hr(status["to"], report)
-                st.rerun()
+    if status.get("sent"):
+        st.success(
+            f"Report and feedback sent to HR at {status.get('to', '')} "
+            "with the interview date and time."
+        )
+    elif status:
+        st.warning(
+            f"Could not send the report to HR: {status.get('message', '')}"
+        )
+        if st.button("Send the report email again"):
+            st.session_state.hr_email_status = None
+            st.rerun()
     left, right = st.columns([1, 1])
     with left:
         if st.button("Retake interview", type="primary"):

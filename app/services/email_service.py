@@ -214,10 +214,27 @@ class EmailService:
     def configured(self) -> bool:
         return bool(self.settings.brevo_api_key and self.settings.email_from)
 
-    def send_report(self, to_email: str, report: dict, interview_time: Any = None) -> dict:
-        to_email = (to_email or "").strip().lower()
-        if not is_valid_email(to_email):
-            raise AppError("INVALID_EMAIL", "Please enter a valid email address.", 422)
+    def send_report(
+        self, report: dict, interview_time: Any = None, to_email: str = ""
+    ) -> dict:
+        raw_to = (to_email or "").strip()
+        recipients = (
+            [item.strip().lower() for item in raw_to.split(",") if item.strip()]
+            if raw_to
+            else self.settings.hr_report_emails
+        )
+        if not recipients:
+            raise AppError(
+                "HR_EMAIL_NOT_CONFIGURED",
+                "No HR email is set on the server. Add HR_REPORT_EMAIL on the server.",
+                503,
+            )
+        if any(not is_valid_email(item) for item in recipients):
+            raise AppError(
+                "INVALID_EMAIL",
+                "The HR email set on the server is not valid. Check HR_REPORT_EMAIL.",
+                422,
+            )
         if not self.configured:
             raise AppError(
                 "EMAIL_NOT_CONFIGURED",
@@ -231,7 +248,7 @@ class EmailService:
                 "name": self.settings.email_from_name or "Thought Frameworks Interviewer",
                 "email": self.settings.email_from,
             },
-            "to": [{"email": to_email}],
+            "to": [{"email": item} for item in recipients],
             "subject": subject,
             "htmlContent": html_body,
             "textContent": text_body,
@@ -268,7 +285,8 @@ class EmailService:
             pass
         return {
             "sent": True,
-            "to": to_email,
+            "to": ", ".join(recipients),
+            "recipients": recipients,
             "message_id": message_id,
             "sent_at": datetime.now(timezone.utc).isoformat(),
         }

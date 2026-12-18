@@ -77,6 +77,7 @@ def health() -> dict:
         "model": settings.groq_model,
         "video_available": settings.video_configured,
         "email_configured": settings.email_configured,
+        "hr_email_configured": bool(settings.hr_report_emails),
     }
 
 

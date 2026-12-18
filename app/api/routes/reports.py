@@ -26,7 +26,7 @@ def get_report(
 @router.post("/{session_id}/email-report", response_model=ReportEmailResponse)
 def email_report(
     session_id: str,
-    payload: ReportEmailRequest,
+    payload: ReportEmailRequest | None = None,
     repository: InterviewRepository = Depends(repository_dep),
     evaluation: EvaluationService = Depends(evaluation_service_dep),
     emailer: EmailService = Depends(email_service_dep),
@@ -34,7 +34,9 @@ def email_report(
     session = get_session_or_404(repository, session_id)
     report = evaluation.serialize_report(session)
     result = emailer.send_report(
-        payload.hr_email, report, session.completed_at or session.created_at
+        report,
+        session.completed_at or session.created_at,
+        payload.hr_email if payload else "",
     )
     return ReportEmailResponse(
         sent=True,

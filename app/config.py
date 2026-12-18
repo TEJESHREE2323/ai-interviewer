@@ -88,6 +88,7 @@ class Settings:
     brevo_api_key: str = ""
     email_from: str = ""
     email_from_name: str = "Thought Frameworks Interviewer"
+    hr_report_email: str = ""
     upload_dir: Path = BASE_DIR / "uploads"
     scoring_weights: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_WEIGHTS))
 
@@ -106,6 +107,15 @@ class Settings:
     @property
     def email_configured(self) -> bool:
         return bool(self.brevo_api_key and self.email_from)
+
+    @property
+    def hr_report_emails(self) -> list[str]:
+        """HR email addresses from HR_REPORT_EMAIL. Separate many with commas."""
+        return [
+            item.strip().lower()
+            for item in self.hr_report_email.split(",")
+            if item.strip()
+        ]
 
 
 def get_settings() -> Settings:
@@ -131,6 +141,7 @@ def get_settings() -> Settings:
         brevo_api_key=os.getenv("BREVO_API_KEY", "").strip(),
         email_from=os.getenv("EMAIL_FROM", "").strip(),
         email_from_name=os.getenv("EMAIL_FROM_NAME", "Thought Frameworks Interviewer").strip(),
+        hr_report_email=os.getenv("HR_REPORT_EMAIL", "").strip(),
         upload_dir=BASE_DIR / "uploads",
         scoring_weights=_get_weights(),
     )

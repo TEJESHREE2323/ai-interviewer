@@ -216,22 +216,23 @@ def test_email_report_sends_date_time_and_feedback(client, monkeypatch):
         return FakeResponse()
 
     monkeypatch.setenv("BREVO_API_KEY", "brevo-test-key")
-    monkeypatch.setenv("EMAIL_FROM", "hr@example.com")
+    monkeypatch.setenv("EMAIL_FROM", "no-reply@example.com")
+    monkeypatch.setenv("HR_REPORT_EMAIL", "HR@Example.com, manager@example.com")
     monkeypatch.setattr("app.services.email_service.httpx.post", fake_post)
 
-    response = client.post(
-        f"/api/v1/interviews/{sid}/email-report",
-        json={"hr_email": "HR@Example.com"},
-    )
+    response = client.post(f"/api/v1/interviews/{sid}/email-report")
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["sent"] is True
-    assert body["to"] == "hr@example.com"
+    assert body["to"] == "hr@example.com, manager@example.com"
     assert sent["url"] == "https://api.brevo.com/v3/smtp/email"
     assert sent["headers"]["api-key"] == "brevo-test-key"
     payload = sent["payload"]
-    assert payload["to"] == [{"email": "hr@example.com"}]
-    assert payload["sender"]["email"] == "hr@example.com"
+    assert payload["to"] == [
+        {"email": "hr@example.com"},
+        {"email": "manager@example.com"},
+    ]
+    assert payload["sender"]["email"] == "no-reply@example.com"
     assert "Alex Doe" in payload["subject"]
     assert "Interview date and time:" in payload["htmlContent"]
     assert "IST" in payload["htmlContent"]
@@ -239,9 +240,12 @@ def test_email_report_sends_date_time_and_feedback(client, monkeypatch):
     assert "Question-wise feedback" in payload["htmlContent"]
     assert "Clear and relevant answer." in payload["htmlContent"]
 
-    bad = client.post(
-        f"/api/v1/interviews/{sid}/email-report",
-        json={"hr_email": "not-an-email"},
-    )
+    monkeypatch.setenv("HR_REPORT_EMAIL", "not-an-email")
+    bad = client.post(f"/api/v1/interviews/{sid}/email-report")
     assert bad.status_code == 422
     assert bad.json()["error"]["code"] == "INVALID_EMAIL"
+
+    monkeypatch.delenv("HR_REPORT_EMAIL")
+    missing = client.post(f"/api/v1/interviews/{sid}/email-report")
+    assert missing.status_code == 503
+    assert missing.json()["error"]["code"] == "HR_EMAIL_NOT_CONFIGURED"
