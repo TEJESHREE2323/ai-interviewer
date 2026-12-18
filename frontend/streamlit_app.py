@@ -1285,6 +1285,7 @@ def evaluate_interview() -> None:
         return
     st.session_state.report = report
     st.session_state.hr_email_status = None
+    send_report_to_hr(report, st.session_state.get("hr_email", ""))
     go("results")
 
 
@@ -1393,31 +1394,6 @@ def results_screen() -> None:
     st.divider()
     st.caption(report.get("disclaimer", ""))
 
-    st.subheader("Send the report by email")
-    st.caption(
-        "Choose one of the two options. The report, score, feedback, date and time are "
-        "sent by email."
-    )
-    st.markdown("**Option 1: Send directly to HR**")
-    st.caption("The report goes to the HR email saved for this app.")
-    if st.button("Send report to HR", type="primary", key="send_report_to_hr_button"):
-        send_report_to_hr(report, "")
-
-    st.markdown("**Option 2: Type an email address**")
-    st.caption("The report goes to the email address you type below.")
-    report_email = st.text_input(
-        "HR or other email address",
-        value=st.session_state.get("hr_email", ""),
-        placeholder="hr@company.com",
-        key="report_hr_email_input",
-    )
-    if st.button("Send to this email", key="send_report_typed_button"):
-        email_to_send = (report_email or "").strip()
-        if not is_valid_email(email_to_send):
-            st.session_state.hr_email_status = None
-            st.error("Type a valid email address, or use Option 1 to send to HR.")
-        else:
-            send_report_to_hr(report, email_to_send)
     status = st.session_state.get("hr_email_status") or {}
     if status.get("sent"):
         st.success(
