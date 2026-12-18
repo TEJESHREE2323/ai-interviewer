@@ -100,7 +100,7 @@ See `.env.example`. Important values:
 - `SCORING_WEIGHTS` as JSON. Weights are normalised, so they need not sum exactly to 1.
 - `ENABLE_VIDEO_INTERVIEW` (default false).
 - `BEYOND_PRESENCE_API_KEY`, `BEYOND_PRESENCE_AGENT_ID` and `BEYOND_PRESENCE_API_URL` for video mode. The agent id comes from `POST /v1/agents`; users join the agent's room at `https://bey.chat/<agent-id>`.
-- `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME` and `HR_REPORT_EMAIL` for report emails. After an interview, the full report is sent to the fixed `HR_REPORT_EMAIL` automatically, with no typing. For many HR emails, separate them with commas. Verify `EMAIL_FROM` as a sender in Brevo first.
+- `BREVO_API_KEY`, `EMAIL_FROM` and `EMAIL_FROM_NAME` for report emails. Verify `EMAIL_FROM` as a sender in Brevo first. The candidate can type an optional HR email on the mode page (sent when the interview ends) or type any HR email on the report page and click "Send report by email". Separate many emails with commas. `HR_REPORT_EMAIL` is an optional default address used only when no email is typed.
 
 ## Project layout
 

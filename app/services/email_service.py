@@ -225,14 +225,14 @@ class EmailService:
         )
         if not recipients:
             raise AppError(
-                "HR_EMAIL_NOT_CONFIGURED",
-                "No HR email is set on the server. Add HR_REPORT_EMAIL on the server.",
-                503,
+                "HR_EMAIL_REQUIRED",
+                "Type an HR email address to send the report.",
+                422,
             )
         if any(not is_valid_email(item) for item in recipients):
             raise AppError(
                 "INVALID_EMAIL",
-                "The HR email set on the server is not valid. Check HR_REPORT_EMAIL.",
+                "The HR email address is not valid. Check it and try again.",
                 422,
             )
         if not self.configured:
