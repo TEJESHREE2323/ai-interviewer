@@ -1396,20 +1396,27 @@ def results_screen() -> None:
 
     st.subheader("Send the report by email")
     st.caption(
-        "Type any HR email address. The report, score, feedback, date and time will be "
-        "sent to that address."
+        "Choose one of the two options. The report, score, feedback, date and time are "
+        "sent by email."
     )
+    st.markdown("**Option 1: Send directly to HR**")
+    st.caption("The report goes to the HR email saved for this app.")
+    if st.button("Send report to HR", type="primary", key="send_report_to_hr_button"):
+        send_report_to_hr(report, "")
+
+    st.markdown("**Option 2: Type an email address**")
+    st.caption("The report goes to the email address you type below.")
     report_email = st.text_input(
-        "HR email address",
+        "HR or other email address",
         value=st.session_state.get("hr_email", ""),
         placeholder="hr@company.com",
         key="report_hr_email_input",
     )
-    if st.button("Send report by email", type="primary"):
+    if st.button("Send to this email", key="send_report_typed_button"):
         email_to_send = (report_email or "").strip()
         if not is_valid_email(email_to_send):
             st.session_state.hr_email_status = None
-            st.error("Type a valid HR email address.")
+            st.error("Type a valid email address, or use Option 1 to send to HR.")
         else:
             send_report_to_hr(report, email_to_send)
     status = st.session_state.get("hr_email_status") or {}

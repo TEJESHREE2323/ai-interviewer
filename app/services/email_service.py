@@ -226,7 +226,7 @@ class EmailService:
         if not recipients:
             raise AppError(
                 "HR_EMAIL_REQUIRED",
-                "Type an HR email address to send the report.",
+                "No HR email is saved on the server. Add HR_REPORT_EMAIL, or type an email address to send the report.",
                 422,
             )
         if any(not is_valid_email(item) for item in recipients):

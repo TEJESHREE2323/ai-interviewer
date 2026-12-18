@@ -252,3 +252,10 @@ def test_email_report_sends_date_time_and_feedback(client, monkeypatch):
     missing = client.post(f"/api/v1/interviews/{sid}/email-report", json={})
     assert missing.status_code == 422
     assert missing.json()["error"]["code"] == "HR_EMAIL_REQUIRED"
+
+    sent.clear()
+    monkeypatch.setenv("HR_REPORT_EMAIL", "hr@company.com")
+    direct = client.post(f"/api/v1/interviews/{sid}/email-report", json={})
+    assert direct.status_code == 200, direct.text
+    assert direct.json()["to"] == "hr@company.com"
+    assert sent["payload"]["to"] == [{"email": "hr@company.com"}]
