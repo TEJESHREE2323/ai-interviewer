@@ -200,10 +200,10 @@ def go(step: str) -> None:
     st.rerun()
 
 
-def arjun_typing(delay: float = 1.5) -> None:
-    """Show a short 'Arjun is typing...' indicator before a message appears."""
+def rajesh_typing(delay: float = 1.5) -> None:
+    """Show a short 'Rajesh is typing...' indicator before a message appears."""
     placeholder = st.empty()
-    placeholder.markdown("**Arjun is typing...**")
+    placeholder.markdown("**Rajesh is typing...**")
     time.sleep(delay)
     placeholder.empty()
 
@@ -604,7 +604,7 @@ def mode_screen() -> None:
                 unsafe_allow_html=True,
             )
             st.subheader("Text Interview")
-            st.write("Chat with Arjun, your interviewer. Type your answers.")
+            st.write("Chat with Rajesh, your interviewer. Type your answers.")
             st.caption("Best for a quick, focused practice session. Works without video.")
             if st.button("Start text interview", type="primary", use_container_width=True):
                 start_interview("text")
@@ -618,7 +618,7 @@ def mode_screen() -> None:
             )
             st.subheader("Video Interview")
             if video_available:
-                st.write("Talk with Arjun, your video interviewer. You do not need to type.")
+                st.write("Talk with Rajesh, your video interviewer. You do not need to type.")
                 st.caption(
                     "The call opens on this page. Your microphone and camera are only requested "
                     "after you start the call."
@@ -664,7 +664,7 @@ def start_interview(mode: str) -> None:
     st.session_state.answered_questions = start_data.get("answered_questions", 0)
     st.session_state.chat = []
     if st.session_state.current_question:
-        arjun_typing()
+        rajesh_typing()
         st.session_state.chat.append(
             {"role": "assistant", "content": st.session_state.current_question["question"]}
         )
@@ -731,7 +731,7 @@ def save_answer(question: dict, answer: str, skipped: bool) -> None:
         st.session_state.current_question = None
         finish_interview()
         return
-    arjun_typing()
+    rajesh_typing()
     if data["next_action"] == "follow_up":
         st.session_state.chat.append(
             {"role": "assistant", "content": f"_{next_question['question']}_"}
@@ -768,7 +768,7 @@ def finish_video_interview() -> None:
     # If no new words were found but answers already exist, still finish.
     if not imported and not st.session_state.answered_questions:
         st.warning(
-            "I did not find your spoken words yet. Talk with Arjun first, then press the "
+            "I did not find your spoken words yet. Talk with Rajesh first, then press the "
             "button again. If the call does not work, use text mode instead."
         )
         return
@@ -793,14 +793,14 @@ def video_room_screen() -> None:
         return
 
     st.caption(
-        "Talk with Arjun below. When you are done, press "
+        "Talk with Rajesh below. When you are done, press "
         "'I finished talking — show my feedback'."
     )
     st.markdown(
         f'<div class="video-frame-wrap">'
         f'<iframe src="{room_url}" class="video-frame" '
         f'allow="camera; microphone; fullscreen; autoplay" '
-        f'allowfullscreen title="Video interview with Arjun"></iframe></div>',
+        f'allowfullscreen title="Video interview with Rajesh"></iframe></div>',
         unsafe_allow_html=True,
     )
 
@@ -827,7 +827,7 @@ def interview_screen() -> None:
     header_left, header_right = st.columns([3, 1])
     with header_left:
         st.header("Interview in progress")
-        st.caption(f"Interviewer: Arjun · {progress_label(question, answered, total)}")
+        st.caption(f"Interviewer: Rajesh · {progress_label(question, answered, total)}")
     with header_right:
         st.metric("Progress", f"{answered}/{total}")
     st.progress(min(answered / total, 1.0))
