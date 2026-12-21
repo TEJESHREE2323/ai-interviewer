@@ -823,12 +823,6 @@ def screening_screen() -> None:
         )
 
         st.subheader("Profile assessment")
-        communication_skills = st.text_area(
-            "Communication Skills *",
-            value=_screening_text(saved, "communication_skills"),
-            placeholder="Describe your communication skills",
-            height=80,
-        )
         overall_assessment = st.text_area(
             "Overall Profile Assessment *",
             value=_screening_text(saved, "overall_assessment"),
@@ -906,7 +900,6 @@ def screening_screen() -> None:
             "offer_under_discussion": offer_under_discussion or "",
             "offer_details": offer_details.strip(),
             "reason_exploring": reason_exploring.strip(),
-            "communication_skills": communication_skills.strip(),
             "overall_assessment": overall_assessment.strip(),
             "interest_level": interest_level.strip(),
             "family_details": family_details.strip(),
@@ -928,7 +921,6 @@ def screening_screen() -> None:
             "notice_period": "Notice Period (NP)",
             "current_location": "Current Location",
             "joining_availability": "Joining Availability",
-            "communication_skills": "Communication Skills",
             "overall_assessment": "Overall Profile Assessment",
             "interest_level": "Candidate's Interest Level",
             "travel_flexibility": "Travel Flexibility to Office",
